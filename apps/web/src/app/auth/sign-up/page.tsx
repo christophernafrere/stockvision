@@ -276,6 +276,7 @@ const Main = styled.main`
         }
     }
 `;
+
 const WarningTag = styled.div`
     display: flex;
     background-color: ${Colors.surface.light.primary}66;

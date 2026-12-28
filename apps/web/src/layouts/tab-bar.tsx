@@ -11,7 +11,7 @@ export default function TabBar() {
         },
         {
             name: "Planning",
-            link: "/Planning",
+            link: "/planning",
             icon: CalendarIcon,
         },
         {
