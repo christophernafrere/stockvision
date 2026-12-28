@@ -1,4 +1,5 @@
 import Colors from "@/lib/color";
+import { iconSize } from "@/lib/design";
 import { ClockIcon } from "lucide-react";
 import React from "react";
 import styled from "styled-components";
@@ -8,7 +9,7 @@ export default function HourManagementSection() {
         <Container>
             <SectionHeader>
                 <Title>
-                    <ClockIcon />
+                    <ClockIcon size={iconSize.medium} />
                     Modulation des heures
                 </Title>
 
@@ -36,7 +37,7 @@ const Container = styled.section`
     background-color: ${Colors.border.other.grey};
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-xl);
 `;
 
 const SectionHeader = styled.div`
@@ -48,7 +49,7 @@ const SectionHeader = styled.div`
 const Title = styled.h2`
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-sm);
 `;
 
 const Period = styled.p`
@@ -61,7 +62,7 @@ const DataOverview = styled.div`
     div {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--space-xs);
     }
 `;
 
@@ -70,7 +71,7 @@ const SelectedWeekData = styled.p`
     span {
         font-weight: 800;
         color: ${Colors.border};
-        font-size: 24px;
+        font-size: var(--text-h1);
     }
 `;
 const CurrentAmountTag = styled.p`

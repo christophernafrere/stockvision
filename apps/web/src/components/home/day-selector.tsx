@@ -149,7 +149,7 @@ const TopSelector = styled.div`
 const Selector = styled.div`
     width: 100%;
     display: flex;
-    gap: 8px;
+    gap: var(--space-sm);
     justify-content: space-between;
     overflow-x: scroll;
 `;
@@ -160,8 +160,8 @@ const DayCard = styled.div<{ $selected: boolean; $worked: boolean }>`
     color: black;
     border: 2px solid
         ${({ $selected }) => ($selected ? Colors.border.main.primary : Colors.border.other.grey)};
-    padding: 8px 16px;
-    gap: 4px;
+    padding: var(--space-sm) var(--space-lg);
+    gap: var(--space-xs);
     border-radius: 16px;
     background-color: ${({ $selected, $worked }) => ($selected ? Colors.surface.accent.primary : $worked ? "white" : Colors.surface.greyDisabled)};
 `;
@@ -169,11 +169,11 @@ const DayLetter = styled.div<{ $selected: boolean; $worked: boolean }>`
     color: ${({ $selected, $worked }) => ($selected ? Colors.border.main.primary : $worked ? Colors.text.brown : Colors.text.brown)};
 `;
 const DayDate = styled.div<{ $selected: boolean; $worked: boolean }>`
-    font-size: 18px;
+    font-size: var(--text-h3);
     font-weight: ${({ $worked }) => $worked && "Bold"};
     color: ${({ $selected }) => ($selected ? "white" : "black")};
 `;
 const BeginHour = styled.div<{ $selected: boolean; $worked: boolean }>`
-    font-size: 14px;
+    font-size: var(--text-caption);
     color: ${({ $selected, $worked }) => ($selected ? Colors.border.main.primary : "black")};
 `;

@@ -80,7 +80,7 @@ export default function DayCardList({ data }: { data: DayOfPlanning }) {
                             past: (
                                 <>
                                     Effectué
-                                    <CheckIcon />
+                                    <CheckIcon size={16} />
                                 </>
                             ),
 
@@ -89,7 +89,7 @@ export default function DayCardList({ data }: { data: DayOfPlanning }) {
                                 <>
                                     {data.isDayOff ? (
                                         <>
-                                            <BedIcon />
+                                            <BedIcon size={16} />
                                             Repos
                                         </>
                                     ) : (
@@ -108,11 +108,11 @@ export default function DayCardList({ data }: { data: DayOfPlanning }) {
                 <>
                     <DayDetails>
                         <DetailsText>
-                            <MapPinIcon size={24} color={"#B70011"} />{" "}
+                            <MapPinIcon size={20} color={"#B70011"} />{" "}
                             Affectation : <span>{data.assignment}</span>
                         </DetailsText>
                         <DetailsText>
-                            <Coffee size={24} color={"#B70011"} /> pause prévue
+                            <Coffee size={20} color={"#B70011"} /> pause prévue
                             :{" "}
                             <span>
                                 {getBreakTime(
@@ -143,7 +143,7 @@ export default function DayCardList({ data }: { data: DayOfPlanning }) {
                         </UserSamePause>
                     </DayDetails>
                     <ButtonDetailPage>
-                        Détail de la journée <ArrowRight color="#fff" />
+                        Détail de la journée <ArrowRight size={20} color="#fff" />
                     </ButtonDetailPage>
                 </>
             )}
@@ -154,9 +154,9 @@ export default function DayCardList({ data }: { data: DayOfPlanning }) {
 const Container = styled.div<{ $isDayOff: boolean; $isToday: boolean }>`
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-lg);
     background-color: ${({ $isDayOff }) => ($isDayOff ? "#f2f3ff99" : "white")};
-    padding: 14px;
+    padding: var(--space-md);
     border: ${({ $isDayOff, $isToday }) =>
         $isDayOff
             ? `2px dashed ${$isToday ? "#DC2626" : "#dae2fd"}`
@@ -167,17 +167,17 @@ const Container = styled.div<{ $isDayOff: boolean; $isToday: boolean }>`
 const MainContainer = styled.div`
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-md);
 `;
 
 const DayContainer = styled.div<{ $isToday: boolean }>`
     background-color: ${({ $isToday }) => ($isToday ? "#DC2626" : "#eaedff")};
     color: ${({ $isToday }) => ($isToday ? "#fff" : "#5c403c")};
-    padding: 8px;
+    padding: var(--space-sm);
     text-align: center;
     border-radius: 8px;
     font-weight: 800;
-    font-size: 18px;
+    font-size: var(--text-h3);
 
     span {
         font-weight: 600;
@@ -187,22 +187,22 @@ const DayContainer = styled.div<{ $isToday: boolean }>`
 const DataContainer = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-xs);
     flex: 2;
 
     h2 {
-        font-size: 18px;
+        font-size: var(--text-h3);
         margin: 0;
     }
 
     p {
-        font-size: 16px;
+        font-size: var(--text-body);
     }
 `;
 
 const TodayTag = styled.span`
     color: #b70011;
-    font-size: 16px;
+    font-size: var(--text-body);
 `;
 
 const DayStatusTag = styled.p<{ $dateStatus: DateStatus; $isDayOff: boolean }>`
@@ -224,7 +224,7 @@ const DayStatusTag = styled.p<{ $dateStatus: DateStatus; $isDayOff: boolean }>`
         })[$dateStatus]}
     display:flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-xs);
     font-weight: 600;
     padding: 4px 12px;
     border-radius: 24px;
@@ -234,10 +234,10 @@ const DayDetails = styled.div`
     background-color: #fff;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-md);
     border: 1px solid #dae2fdde;
     border-radius: 12px;
-    padding: 12px;
+    padding: var(--space-md);
 `;
 
 const DetailsText = styled.p`
@@ -245,7 +245,7 @@ const DetailsText = styled.p`
     display: flex;
     font-weight: 600;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-xs);
     span {
         color: black;
         margin-left: auto;
@@ -256,7 +256,7 @@ const DetailsText = styled.p`
 const ButtonDetailPage = styled.button`
     width: 100%;
     display: flex;
-    gap: 8px;
+    gap: var(--space-sm);
     align-items: center;
     justify-content: center;
     background-color: #dc2626;
@@ -264,8 +264,8 @@ const ButtonDetailPage = styled.button`
     border: none;
     color: white;
     font-weight: 600;
-    font-size: 16px;
-    padding: 8px;
+    font-size: var(--text-body);
+    padding: var(--space-sm);
 `;
 
 const SeparatorHorizontal = styled.div`
@@ -277,7 +277,7 @@ const SeparatorHorizontal = styled.div`
 const UserSamePause = styled.div`
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-sm);
     width: 100%;
 `;
 const UsersSphereContainer = styled.div`

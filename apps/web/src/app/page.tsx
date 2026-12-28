@@ -38,12 +38,12 @@ export default function Home() {
 const Main = styled.main`
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-xl);
     section {
         box-shadow: 0 2px 8px ${Colors.text.black}22;
         border: 3px solid white;
         border-radius: 16px;
-        padding: 18px 14px;
+        padding: var(--space-lg);
         background-color: white;
         box-sizing: border-box;
     }

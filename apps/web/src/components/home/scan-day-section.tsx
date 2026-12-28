@@ -1,4 +1,5 @@
 import Colors from "@/lib/color";
+import { iconSize } from "@/lib/design";
 import React from "react";
 import styled from "styled-components";
 import { Button } from "../button";
@@ -15,7 +16,7 @@ export default function ScanDaySection() {
             </p>
 
             <Button $cta>
-                <ScanTextIcon />
+                <ScanTextIcon size={iconSize.medium} />
                 Scanner le placement (IA)
             </Button>
 
@@ -31,7 +32,7 @@ const Container = styled.section`
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 8px;
+    gap: var(--space-lg);
     border-color: ${Colors.border.main.primary} !important;
     background: linear-gradient(
         145deg,
@@ -42,7 +43,7 @@ const Container = styled.section`
 
 const SubTitle = styled.p`
     text-align: center;
-    font-size: 14px;
+    font-size: var(--text-caption);
     width: 80%;
     margin: auto;
 `;

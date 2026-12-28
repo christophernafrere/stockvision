@@ -79,9 +79,8 @@ const Container = styled.div`
         justify-content: space-between;
         align-items: flex-end;
 
-        margin-bottom: 8px;
+        margin-bottom: var(--space-lg);
         h2 {
-            font-size: 19px;
             margin: 0;
         }
     }
@@ -93,11 +92,11 @@ const PlanningGrid = styled.div`
     justify-content: space-between;
     width: 100%;
     border-collapse: collapse;
-    gap: 12px;
+    gap: var(--space-md);
 `;
 
 const PlanningWeeklyList = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-md);
 `;

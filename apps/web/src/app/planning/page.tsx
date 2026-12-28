@@ -84,7 +84,7 @@ export default function Page() {
 const Main = styled.main`
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-xl);
 `;
 
 const TopPage = styled.header`
@@ -92,19 +92,19 @@ const TopPage = styled.header`
     justify-content: space-between;
     align-items: center;
     position: sticky;
-    top: 8px;
-    padding: 8px;
+    top: var(--space-sm);
+    padding: var(--space-sm);
     background-color: #faf8ff;
     box-shadow: 0 1px 5px #00000057;
     h1 {
-        font-size: 22px;
+        font-size: var(--text-h1);
     }
 `;
 const MonthSelector = styled.div`
-    padding: 4px;
+    padding: var(--space-xs);
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-xs);
     background-color: white;
     border: 1px solid rgba(230, 189, 184, 0.3);
     border-radius: 18px;
@@ -123,7 +123,7 @@ const PeriodSelector = styled.div`
     justify-content: space-between;
     align-items: center;
     background-color: #e2e7ff;
-    padding: 8px;
+    padding: var(--space-sm);
     box-sizing: border-box;
     border-radius: 24px;
 `;
@@ -131,7 +131,7 @@ const PeriodSelector = styled.div`
 const PeriodButton = styled.button<{ $selected: boolean }>`
     background-color: ${({ $selected }) => ($selected ? "white" : "transparent")};
     border: none;
-    padding: 4px 13px;
+    padding: var(--space-xs) var(--space-md);
     color: ${({ $selected }) => ($selected ? "#B70011" : "#5C403C")};
     font-weight: 600;
     box-shadow: ${({ $selected }) => $selected && "0 1px 2px black"};

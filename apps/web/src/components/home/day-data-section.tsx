@@ -1,4 +1,5 @@
 import Colors from "@/lib/color";
+import { iconSize } from "@/lib/design";
 import { getTimeDifference } from "@/lib/date-and-fn";
 import { ClockIcon, CoffeeIcon, CreditCardIcon, InfoIcon } from "lucide-react";
 import styled from "styled-components";
@@ -18,22 +19,22 @@ export default function DayDataSection() {
                 <h1>8h35 - 14h00</h1>
 
                 <AreaData>
-                    <CreditCardIcon color={Colors.text.red} />
+                    <CreditCardIcon size={iconSize.medium} color={Colors.text.red} />
                     Caisse automatique • <strong>Carte banquaire</strong>
                 </AreaData>
 
                 <BreakData>
-                    <CoffeeIcon size={32} />
+                    <CoffeeIcon size={iconSize.medium} />
                     pause prévue : 10h15 (30 min en salle de repos)
                 </BreakData>
             </MainContainer>
 
             <ButtonContainer>
                 <Button $cta>
-                    <InfoIcon size={20} /> Consulter le détail
+                    <InfoIcon size={iconSize.medium} /> Consulter le détail
                 </Button>
                 <Button>
-                    <ClockIcon size={20} />
+                    <ClockIcon size={iconSize.medium} />
                     Signaler retard
                 </Button>
             </ButtonContainer>
@@ -49,7 +50,7 @@ const Container = styled.section`
     border-color: ${Colors.border.main.primary} !important;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-xl);
 `;
 
 const Top = styled.div`
@@ -68,7 +69,7 @@ const Top = styled.div`
 `;
 
 const NextWork = styled.p`
-    font-size: 0.85rem;
+    font-size: var(--text-body);
     font-weight: 600;
     .tag.red {
         background-color: ${Colors.surface.light.primary};
@@ -80,7 +81,7 @@ const NextWork = styled.p`
 `;
 
 const Duration = styled.p`
-    font-size: 0.85rem;
+    font-size: var(--text-body);
     font-weight: 500;
     color: ${Colors.text.brown};
 `;
@@ -88,24 +89,28 @@ const Duration = styled.p`
 const MainContainer = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-sm);
+
+    h1 {
+        margin-bottom: var(--space-xs);
+    }
 `;
 
 const AreaData = styled.p`
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-sm);
     background-color: ${Colors.surface.grey};
     padding: 8px;
     width: max-content;
     border-radius: 12px;
-    font-size: 14px;
+    font-size: var(--text-body);
 `;
 
 const BreakData = styled.div`
     display: flex;
-    font-size: 16px;
-    gap: 8px;
+    font-size: var(--text-body);
+    gap: var(--space-sm);
     align-items: center;
     color: ${Colors.text.brown};
     background-color: ${Colors.surface.light.primary}68;
@@ -118,7 +123,7 @@ const BreakData = styled.div`
 const ButtonContainer = styled.div`
     display: flex;
     justify-content: center;
-    gap: 8px;
+    gap: var(--space-sm);
     align-items: center;
     button {
         width: 100%;

@@ -61,18 +61,17 @@ export default function ModulationSection({
 const ModulationTimeSection = styled.section`
     display: flex;
     flex-direction: column;
-    padding: 16px;
+    padding: var(--space-lg);
     background-color: white;
     border: 2px solid #e6bdb84d;
     border-radius: 16px;
-    gap: 12px;
+    gap: var(--space-lg);
 `;
 
 const TopModulation = styled.div`
     display: flex;
     align-items: center;
-    padding: 8px;
-    gap: 8px;
+    gap: var(--space-sm);
 `;
 
 const IconTimeConainer = styled.div`
@@ -98,22 +97,22 @@ const SectionSeparator = styled.div`
 
 const DataModulationPart = styled.div`
     display: flex;
-    gap: 8px;
+    gap: var(--space-sm);
 `;
 const DataModulationCard = styled.div`
     background-color: #faf8ff;
     border: 1px solid #d8e1fd80;
     border-radius: 16px;
-    padding: 8px;
+    padding: var(--space-md);
     h3 {
         color: #5c403c;
-        font-size: 14px;
+        font-size: var(--text-body);
     }
     p {
-        font-size: 24px;
+        font-size: var(--text-h1);
         font-weight: 800;
         .data-indicator {
-            font-size: 12px;
+            font-size: var(--text-caption);
         }
         &.cumul-hour {
             color: #006a61;
@@ -125,7 +124,7 @@ const SubDataPart = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 8px;
+    margin-top: var(--space-xs);
     .point {
         width: 11px;
         height: 11px;
@@ -133,7 +132,7 @@ const SubDataPart = styled.div`
     }
     .worked-days {
         display: flex;
-        gap: 4px;
+        gap: var(--space-xs);
         align-items: center;
         .point {
             background-color: #dc2626;
@@ -141,7 +140,7 @@ const SubDataPart = styled.div`
     }
     .leave-days {
         display: flex;
-        gap: 4px;
+        gap: var(--space-xs);
         align-items: center;
         .point {
             background-color: #d2d9f4;
