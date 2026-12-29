@@ -2,15 +2,19 @@
 import { Button } from "@/components/button";
 import Input from "@/components/input";
 import Colors from "@/lib/color";
+import { useAuth } from "@/context/auth-context";
 import { ArrowRight, AtSignIcon, BadgeCheckIcon, LockIcon } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import styled from "styled-components";
 
 export default function page() {
     const [email, setEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
+    const { login } = useAuth();
+    const router = useRouter();
 
     const handleFormSubmit = async (
         e: import("react").SubmitEvent<HTMLFormElement>,
@@ -29,7 +33,15 @@ export default function page() {
             credentials: "include",
         });
 
-        redirect("/");
+        if (!response.ok) {
+            toast.error("E-mail ou mot de passe incorrect");
+            return;
+        }
+
+        const data = (await response.json()) as { accessToken: string };
+        login(data.accessToken);
+        toast.success("Connexion réussie");
+        router.push("/");
     };
     return (
         <Main>
@@ -69,11 +81,11 @@ export default function page() {
                     />
                 </Label>
                 <Button $cta>
-                    Créer mon compte <ArrowRight />
+                    Se connecter <ArrowRight />
                 </Button>
                 <ConnectText>
                     Pas encore de compte ?{" "}
-                    <Link href="/auth/sign-in">Inscrivez vous</Link>
+                    <Link href="/auth/sign-up">Inscrivez-vous</Link>
                 </ConnectText>
             </form>
         </Main>

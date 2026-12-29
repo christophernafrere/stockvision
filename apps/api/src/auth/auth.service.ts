@@ -37,7 +37,7 @@ export class AuthService {
             throw new ConflictException();
         }
         try {
-            const hash = await bcrypt.hash(password, 15);
+            const hash = await bcrypt.hash(password, 12);
 
             try {
                 const user = await UserService.createUser({
@@ -71,10 +71,16 @@ export class AuthService {
             throw new UnauthorizedException();
         }
 
-        const accessToken = await this.jwtService.signAsync({
-            sub: user.id,
-            email: user.email,
-        });
+        const accessToken = await this.jwtService.signAsync(
+            {
+                sub: user.id,
+                email: user.email,
+            },
+            {
+                secret: process.env.JWT_ACCESS_SECRET,
+                expiresIn: '15m',
+            },
+        );
 
         const session = await prisma.session.create({
             data: {

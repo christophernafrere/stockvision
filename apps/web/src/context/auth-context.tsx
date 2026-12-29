@@ -2,12 +2,13 @@
 import { usePathname } from "next/navigation";
 import {
     createContext,
-    ReactNode,
+    useCallback,
     useContext,
     useEffect,
     useRef,
     useState,
 } from "react";
+import type { ReactNode } from "react";
 
 type AuthContextType = {
     accessToken: string | null;
@@ -37,12 +38,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
     const isAuthenticated = accessToken !== null;
 
-    const login = (nextAccessToken: string) => {
+    const login = useCallback((nextAccessToken: string) => {
         accessTokenRef.current = nextAccessToken;
         setAccessToken(nextAccessToken);
-    };
+    }, []);
 
-    const logout = async () => {
+    const logout = useCallback(async () => {
         try {
             await fetch("http://localhost:4000/auth/logout", {
                 method: "POST",
@@ -52,55 +53,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
             accessTokenRef.current = null;
             setAccessToken(null);
         }
-    };
+    }, []);
 
-    const apiFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (isLoading && refreshPromiseRef.current) {
-            await refreshPromiseRef.current;
+    const refreshAccessToken = useCallback(async (): Promise<string | null> => {
+        if (refreshPromiseRef.current) {
+            return refreshPromiseRef.current;
         }
 
-        const fetchWithToken = (token: string | null) =>
-            fetch(input, {
-                ...init,
-                headers: {
-                    ...init?.headers,
-                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                },
-            });
-
-        const response = await fetchWithToken(accessTokenRef.current);
-
-        if (response.status !== 401) {
-            return response;
-        }
-
-        const refreshResponse = await fetch(
-            "http://localhost:4000/auth/refresh",
-            {
-                method: "POST",
-                credentials: "include",
-            },
-        );
-
-        if (!refreshResponse.ok) {
-            accessTokenRef.current = null;
-            setAccessToken(null);
-            return response;
-        }
-
-        const data = await refreshResponse.json();
-        login(data.accessToken);
-
-        return fetchWithToken(accessTokenRef.current);
-    };
-
-    useEffect(() => {
-        if (publicRoutes.includes(pathname)) {
-            setIsLoading(false);
-            return;
-        }
-
-        const refresh = async (): Promise<string | null> => {
+        const refreshPromise = (async () => {
             try {
                 const response = await fetch(
                     "http://localhost:4000/auth/refresh",
@@ -123,10 +83,65 @@ export function AuthProvider({ children }: AuthProviderProps) {
             } finally {
                 setIsLoading(false);
             }
-        };
+        })();
 
-        refreshPromiseRef.current = refresh();
-    }, [pathname]);
+        refreshPromiseRef.current = refreshPromise;
+        try {
+            return await refreshPromise;
+        } finally {
+            if (refreshPromiseRef.current === refreshPromise) {
+                refreshPromiseRef.current = null;
+            }
+        }
+    }, [login]);
+
+    const apiFetch = useCallback(
+        async (input: RequestInfo | URL, init?: RequestInit) => {
+            if (refreshPromiseRef.current) {
+                await refreshPromiseRef.current;
+            }
+
+            const fetchWithToken = (token: string | null) =>
+                fetch(input, {
+                    ...init,
+                    credentials: "include",
+                    headers: {
+                        ...init?.headers,
+                        ...(token
+                            ? { Authorization: `Bearer ${token}` }
+                            : {}),
+                    },
+                });
+
+            const response = await fetchWithToken(accessTokenRef.current);
+
+            if (response.status !== 401) {
+                return response;
+            }
+
+            const refreshedToken = await refreshAccessToken();
+            if (!refreshedToken) {
+                return response;
+            }
+
+            return fetchWithToken(refreshedToken);
+        },
+        [refreshAccessToken],
+    );
+
+    useEffect(() => {
+        if (publicRoutes.includes(pathname)) {
+            setIsLoading(false);
+            return;
+        }
+
+        if (accessTokenRef.current) {
+            setIsLoading(false);
+            return;
+        }
+
+        void refreshAccessToken();
+    }, [pathname, refreshAccessToken]);
 
     return (
         <AuthContext.Provider
