@@ -26,7 +26,7 @@ export default function page() {
             password,
         };
 
-        const response = await fetch("http://localhost:4000/auth/sign-in", {
+        const response = await fetch("/api/auth/sign-in", {
             method: "post",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),

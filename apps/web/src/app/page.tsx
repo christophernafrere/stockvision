@@ -13,7 +13,9 @@ export default function Home() {
     const { apiFetch } = useAuth();
     useEffect(() => {
         const testFetch = async () => {
-            const response = await apiFetch("http://localhost:4000/user/me");
+            const response = await apiFetch(
+                "https://christopher.tail891f2f.ts.net/api/user/me",
+            );
 
             const data = await response.json();
 

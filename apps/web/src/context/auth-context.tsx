@@ -45,10 +45,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     const logout = useCallback(async () => {
         try {
-            await fetch("http://localhost:4000/auth/logout", {
-                method: "POST",
-                credentials: "include",
-            });
+            await fetch(
+                "https://christopher.tail891f2f.ts.net/api/auth/logout",
+                {
+                    method: "POST",
+                    credentials: "include",
+                },
+            );
         } finally {
             accessTokenRef.current = null;
             setAccessToken(null);
@@ -63,7 +66,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const refreshPromise = (async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:4000/auth/refresh",
+                    "https://christopher.tail891f2f.ts.net/api/auth/refresh",
                     { method: "POST", credentials: "include" },
                 );
 
@@ -107,9 +110,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                     credentials: "include",
                     headers: {
                         ...init?.headers,
-                        ...(token
-                            ? { Authorization: `Bearer ${token}` }
-                            : {}),
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
                     },
                 });
 

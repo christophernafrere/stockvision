@@ -19,7 +19,7 @@ export default function PlanningSection({
     useEffect(() => {
         (async () => {
             const result = await fetch(
-                `http://localhost:4000/api/planning/${
+                `https://christopher.tail891f2f.ts.net/api/api/planning/${
                     {
                         weekly: `week/51`,
                         monthly: `month/51`,

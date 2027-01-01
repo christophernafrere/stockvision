@@ -22,7 +22,7 @@ export class AuthController {
         }
 
         const allowedOrigin =
-            process.env.WEB_ORIGIN ?? 'http://localhost:3000';
+            process.env.WEB_ORIGIN ?? 'https://christopher.tail891f2f.ts.net';
         if (origin !== allowedOrigin) {
             throw new UnauthorizedException();
         }
@@ -71,7 +71,7 @@ export class AuthController {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
-            path: '/auth',
+            path: '/api/auth',
             maxAge: 30 * 24 * 60 * 60 * 1000,
         });
 
@@ -97,7 +97,7 @@ export class AuthController {
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 30 * 24 * 60 * 60 * 1000,
-            path: '/auth',
+            path: '/api/auth',
         });
 
         return {
@@ -121,7 +121,7 @@ export class AuthController {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
-            path: '/auth',
+            path: '/api/auth',
         });
 
         return {
