@@ -4,6 +4,7 @@ import styled from "styled-components";
 import { getWeekPlanning } from "@/lib/date-and-fn";
 import DayCardGrid from "../components/day-card-grid";
 import DayCardList from "../components/day-card-list";
+import { useAuth } from "@/context/auth-context";
 
 export type { DayOfPlanning } from "../mock-planning";
 import { mockPlanning, type DayOfPlanning } from "../mock-planning";
@@ -16,9 +17,10 @@ export default function PlanningSection({
     selectedPeriod: Date;
 }) {
     const [planning, setPlanning] = useState<DayOfPlanning[]>(mockPlanning);
+    const { apiFetch } = useAuth();
     useEffect(() => {
         (async () => {
-            const result = await fetch(
+            await apiFetch(
                 `https://christopher.tail891f2f.ts.net/api/api/planning/${
                     {
                         weekly: `week/51`,
@@ -30,7 +32,7 @@ export default function PlanningSection({
 
             return [];
         })();
-    });
+    }, [apiFetch, periodicity]);
     return (
         <Container>
             <div className="top">

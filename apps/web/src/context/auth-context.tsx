@@ -29,6 +29,35 @@ type AuthProviderProps = {
 };
 
 const publicRoutes = ["/auth/sign-in", "/auth/sign-up"];
+const accessTokenStorageKey = "stockvision_access_token";
+
+function getStoredAccessToken(): string | null {
+    if (typeof window === "undefined") {
+        return null;
+    }
+
+    try {
+        return window.localStorage.getItem(accessTokenStorageKey);
+    } catch {
+        return null;
+    }
+}
+
+function storeAccessToken(accessToken: string): void {
+    try {
+        window.localStorage.setItem(accessTokenStorageKey, accessToken);
+    } catch {
+        // Authentication remains available in memory if storage is blocked.
+    }
+}
+
+function removeStoredAccessToken(): void {
+    try {
+        window.localStorage.removeItem(accessTokenStorageKey);
+    } catch {
+        // Authentication state will still be cleared in memory.
+    }
+}
 
 export function AuthProvider({ children }: AuthProviderProps) {
     const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -41,6 +70,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const login = useCallback((nextAccessToken: string) => {
         accessTokenRef.current = nextAccessToken;
         setAccessToken(nextAccessToken);
+        storeAccessToken(nextAccessToken);
     }, []);
 
     const logout = useCallback(async () => {
@@ -55,6 +85,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         } finally {
             accessTokenRef.current = null;
             setAccessToken(null);
+            removeStoredAccessToken();
         }
     }, []);
 
@@ -73,6 +104,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 if (!response.ok) {
                     accessTokenRef.current = null;
                     setAccessToken(null);
+                    removeStoredAccessToken();
                     return null;
                 }
 
@@ -82,6 +114,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             } catch {
                 accessTokenRef.current = null;
                 setAccessToken(null);
+                removeStoredAccessToken();
                 return null;
             } finally {
                 setIsLoading(false);
@@ -104,15 +137,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 await refreshPromiseRef.current;
             }
 
-            const fetchWithToken = (token: string | null) =>
-                fetch(input, {
+            if (!accessTokenRef.current) {
+                accessTokenRef.current = getStoredAccessToken();
+            }
+
+            const fetchWithToken = (token: string | null) => {
+                const headers = new Headers(init?.headers);
+                if (token) {
+                    headers.set("Authorization", `Bearer ${token}`);
+                } else {
+                    headers.delete("Authorization");
+                }
+
+                return fetch(input, {
                     ...init,
                     credentials: "include",
-                    headers: {
-                        ...init?.headers,
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    },
+                    headers,
                 });
+            };
 
             const response = await fetchWithToken(accessTokenRef.current);
 
@@ -131,17 +173,44 @@ export function AuthProvider({ children }: AuthProviderProps) {
     );
 
     useEffect(() => {
+        let restoreFrame: number | undefined;
+        let loadingFrame: number | undefined;
+
+        const cleanupFrames = () => {
+            if (restoreFrame !== undefined) {
+                window.cancelAnimationFrame(restoreFrame);
+            }
+            if (loadingFrame !== undefined) {
+                window.cancelAnimationFrame(loadingFrame);
+            }
+        };
+
+        if (!accessTokenRef.current) {
+            const storedAccessToken = getStoredAccessToken();
+            if (storedAccessToken) {
+                accessTokenRef.current = storedAccessToken;
+                restoreFrame = window.requestAnimationFrame(() => {
+                    setAccessToken(storedAccessToken);
+                });
+            }
+        }
+
         if (publicRoutes.includes(pathname)) {
-            setIsLoading(false);
-            return;
+            loadingFrame = window.requestAnimationFrame(() => {
+                setIsLoading(false);
+            });
+            return cleanupFrames;
         }
 
         if (accessTokenRef.current) {
-            setIsLoading(false);
-            return;
+            loadingFrame = window.requestAnimationFrame(() => {
+                setIsLoading(false);
+            });
+            return cleanupFrames;
         }
 
         void refreshAccessToken();
+        return cleanupFrames;
     }, [pathname, refreshAccessToken]);
 
     return (
