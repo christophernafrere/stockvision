@@ -1,8 +1,15 @@
+"use client";
 import { CalendarIcon, HomeIcon, UserIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import styled from "styled-components";
 
 export default function TabBar() {
+    const pathName = usePathname();
+    const hiddenRoutes = ["on-boarding", "sign-up", "sign-in"];
+    const shouldHide = hiddenRoutes.some((route) => pathName.includes(route));
+    if (shouldHide) return null;
+
     const TabList = [
         {
             name: "Acceuil",

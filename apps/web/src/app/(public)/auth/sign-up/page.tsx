@@ -15,7 +15,7 @@ import {
     TriangleAlertIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import styled from "styled-components";
@@ -32,15 +32,37 @@ export default function page() {
     const [password, setPassword] = useState<string>("");
     const [confirmPassword, setConfirmPassword] = useState<string>("");
     const [showBirthday, setShowBirthday] = useState<boolean>(true);
+    const router = useRouter();
 
     const handleFormSubmit = async (
         e: import("react").SubmitEvent<HTMLFormElement>,
     ) => {
         e.preventDefault();
 
-        const birthday = new Date(`${monthBirth}/${dayBirth}/${yearBirth}`);
+        let birthday: string | null = null;
+        if (
+            dayBirth !== undefined &&
+            monthBirth !== undefined &&
+            yearBirth !== undefined
+        ) {
+            const birthdayDate = new Date(
+                Date.UTC(yearBirth, monthBirth - 1, dayBirth),
+            );
+            const birthdayIsValid =
+                birthdayDate.getUTCFullYear() === yearBirth &&
+                birthdayDate.getUTCMonth() === monthBirth - 1 &&
+                birthdayDate.getUTCDate() === dayBirth;
+            if (birthdayIsValid) {
+                birthday = birthdayDate.toISOString();
+            }
+        }
 
         const passwordIsCorrect = password === confirmPassword;
+
+        if (!birthday) {
+            toast.error("Veuillez renseigner une date de naissance valide");
+            return;
+        }
 
         if (passwordIsCorrect) {
             const payload = {
@@ -53,16 +75,21 @@ export default function page() {
                 password,
             };
 
-            const response = await fetch("http://localhost:4000/auth/sign-up", {
+            const response = await fetch("/api/auth/sign-up", {
                 method: "post",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
 
-            const data = await response.json();
+            if (!response.ok) {
+                toast.error(
+                    "Impossible de créer le compte. Vérifiez les informations saisies",
+                );
+                return;
+            }
 
             toast.success("Bienvenue sur Auchan Planning");
-            redirect("/auth/sign-in");
+            router.push("/auth/sign-in");
         } else {
             toast.error(
                 "Le mot de passe et sa confirmation ne correspondent pas",
@@ -190,7 +217,7 @@ export default function page() {
                 <Label>
                     <InputHead>
                         Numéro de téléphone
-                        <NeededTag>Facultatif</NeededTag>
+                        <NeededTag $needed>Obligatoire</NeededTag>
                     </InputHead>
                     <Input
                         type="tel"

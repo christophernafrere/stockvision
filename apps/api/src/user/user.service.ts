@@ -17,7 +17,7 @@ export class UserService {
         });
     }
 
-    static async getAllUsers() {
+    async getAllUsers() {
         return prisma.user.findMany();
     }
 

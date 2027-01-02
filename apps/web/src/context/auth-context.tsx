@@ -2,12 +2,13 @@
 import { usePathname } from "next/navigation";
 import {
     createContext,
-    ReactNode,
+    useCallback,
     useContext,
     useEffect,
     useRef,
     useState,
 } from "react";
+import type { ReactNode } from "react";
 
 type AuthContextType = {
     accessToken: string | null;
@@ -28,88 +29,83 @@ type AuthProviderProps = {
 };
 
 const publicRoutes = ["/auth/sign-in", "/auth/sign-up"];
+const accessTokenStorageKey = "stockvision_access_token";
+
+function getStoredAccessToken(): string | null {
+    if (typeof window === "undefined") {
+        return null;
+    }
+
+    try {
+        return window.localStorage.getItem(accessTokenStorageKey);
+    } catch {
+        return null;
+    }
+}
+
+function storeAccessToken(accessToken: string): void {
+    try {
+        window.localStorage.setItem(accessTokenStorageKey, accessToken);
+    } catch {
+        // Authentication remains available in memory if storage is blocked.
+    }
+}
+
+function removeStoredAccessToken(): void {
+    try {
+        window.localStorage.removeItem(accessTokenStorageKey);
+    } catch {
+        // Authentication state will still be cleared in memory.
+    }
+}
 
 export function AuthProvider({ children }: AuthProviderProps) {
-    const [accessToken, setAccessToken] = useState<string | null>(null);
+    const [accessToken, setAccessToken] =
+        useState<string | null>(getStoredAccessToken);
     const [isLoading, setIsLoading] = useState(true);
     const pathname = usePathname();
-    const accessTokenRef = useRef<string | null>(null);
+    const accessTokenRef = useRef<string | null>(getStoredAccessToken());
     const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
     const isAuthenticated = accessToken !== null;
 
-    const login = (nextAccessToken: string) => {
+    const login = useCallback((nextAccessToken: string) => {
         accessTokenRef.current = nextAccessToken;
         setAccessToken(nextAccessToken);
-    };
+        storeAccessToken(nextAccessToken);
+    }, []);
 
-    const logout = async () => {
+    const logout = useCallback(async () => {
         try {
-            await fetch("http://localhost:4000/auth/logout", {
-                method: "POST",
-                credentials: "include",
-            });
+            await fetch(
+                "https://christopher.tail891f2f.ts.net/api/auth/logout",
+                {
+                    method: "POST",
+                    credentials: "include",
+                },
+            );
         } finally {
             accessTokenRef.current = null;
             setAccessToken(null);
+            removeStoredAccessToken();
         }
-    };
+    }, []);
 
-    const apiFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        if (isLoading && refreshPromiseRef.current) {
-            await refreshPromiseRef.current;
-        }
-
-        const fetchWithToken = (token: string | null) =>
-            fetch(input, {
-                ...init,
-                headers: {
-                    ...init?.headers,
-                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                },
-            });
-
-        const response = await fetchWithToken(accessTokenRef.current);
-
-        if (response.status !== 401) {
-            return response;
+    const refreshAccessToken = useCallback(async (): Promise<string | null> => {
+        if (refreshPromiseRef.current) {
+            return refreshPromiseRef.current;
         }
 
-        const refreshResponse = await fetch(
-            "http://localhost:4000/auth/refresh",
-            {
-                method: "POST",
-                credentials: "include",
-            },
-        );
-
-        if (!refreshResponse.ok) {
-            accessTokenRef.current = null;
-            setAccessToken(null);
-            return response;
-        }
-
-        const data = await refreshResponse.json();
-        login(data.accessToken);
-
-        return fetchWithToken(accessTokenRef.current);
-    };
-
-    useEffect(() => {
-        if (publicRoutes.includes(pathname)) {
-            setIsLoading(false);
-            return;
-        }
-
-        const refresh = async (): Promise<string | null> => {
+        const refreshPromise = (async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:4000/auth/refresh",
+                    "https://christopher.tail891f2f.ts.net/api/auth/refresh",
                     { method: "POST", credentials: "include" },
                 );
 
                 if (!response.ok) {
                     accessTokenRef.current = null;
                     setAccessToken(null);
+                    removeStoredAccessToken();
                     return null;
                 }
 
@@ -119,14 +115,105 @@ export function AuthProvider({ children }: AuthProviderProps) {
             } catch {
                 accessTokenRef.current = null;
                 setAccessToken(null);
+                removeStoredAccessToken();
                 return null;
             } finally {
                 setIsLoading(false);
             }
+        })();
+
+        refreshPromiseRef.current = refreshPromise;
+        try {
+            return await refreshPromise;
+        } finally {
+            if (refreshPromiseRef.current === refreshPromise) {
+                refreshPromiseRef.current = null;
+            }
+        }
+    }, [login]);
+
+    const apiFetch = useCallback(
+        async (input: RequestInfo | URL, init?: RequestInit) => {
+            if (refreshPromiseRef.current) {
+                await refreshPromiseRef.current;
+            }
+
+            if (!accessTokenRef.current) {
+                accessTokenRef.current = getStoredAccessToken();
+            }
+
+            const fetchWithToken = (token: string | null) => {
+                const headers = new Headers(init?.headers);
+
+                if (token) {
+                    headers.set("Authorization", `Bearer ${token}`);
+                } else {
+                    headers.delete("Authorization");
+                }
+
+                return fetch(input, {
+                    ...init,
+                    credentials: "include",
+                    headers,
+                });
+            };
+
+            const response = await fetchWithToken(accessTokenRef.current);
+
+            if (response.status !== 401) {
+                return response;
+            }
+
+            const refreshedToken = await refreshAccessToken();
+            if (!refreshedToken) {
+                return response;
+            }
+
+            return fetchWithToken(refreshedToken);
+        },
+        [refreshAccessToken],
+    );
+
+    useEffect(() => {
+        let restoreFrame: number | undefined;
+        let loadingFrame: number | undefined;
+
+        const cleanupFrames = () => {
+            if (restoreFrame !== undefined) {
+                window.cancelAnimationFrame(restoreFrame);
+            }
+            if (loadingFrame !== undefined) {
+                window.cancelAnimationFrame(loadingFrame);
+            }
         };
 
-        refreshPromiseRef.current = refresh();
-    }, [pathname]);
+        if (!accessTokenRef.current) {
+            const storedAccessToken = getStoredAccessToken();
+            if (storedAccessToken) {
+                accessTokenRef.current = storedAccessToken;
+                restoreFrame = window.requestAnimationFrame(() => {
+                    setAccessToken(storedAccessToken);
+                });
+            }
+        }
+
+        if (publicRoutes.includes(pathname)) {
+            loadingFrame = window.requestAnimationFrame(() => {
+                setIsLoading(false);
+            });
+            return cleanupFrames;
+        }
+
+        if (accessTokenRef.current) {
+            loadingFrame = window.requestAnimationFrame(() => {
+                setIsLoading(false);
+            });
+            return cleanupFrames;
+        }
+
+        void refreshAccessToken();
+        return cleanupFrames;
+    }, [pathname, refreshAccessToken]);
 
     return (
         <AuthContext.Provider

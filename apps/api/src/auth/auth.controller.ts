@@ -14,6 +14,20 @@ import { RegisterDto } from './dto/register.dto.js';
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
+
+    private assertTrustedOrigin(request: Request) {
+        const origin = request.get('origin');
+        if (!origin) {
+            return;
+        }
+
+        const allowedOrigin =
+            process.env.WEB_ORIGIN ?? 'https://christopher.tail891f2f.ts.net';
+        if (origin !== allowedOrigin) {
+            throw new UnauthorizedException();
+        }
+    }
+
     @Post('sign-up')
     async signUp(
         @Body()
@@ -56,8 +70,8 @@ export class AuthController {
         response.cookie('refresh_token', refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/auth',
+            sameSite: 'strict',
+            path: '/api/auth',
             maxAge: 30 * 24 * 60 * 60 * 1000,
         });
 
@@ -69,6 +83,7 @@ export class AuthController {
         @Req() req: Request,
         @Res({ passthrough: true }) response: Response,
     ) {
+        this.assertTrustedOrigin(req);
         const refreshToken = req.cookies.refresh_token;
 
         if (!refreshToken) {
@@ -80,9 +95,9 @@ export class AuthController {
         response.cookie('refresh_token', result.refreshToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: 'strict',
             maxAge: 30 * 24 * 60 * 60 * 1000,
-            path: '/auth',
+            path: '/api/auth',
         });
 
         return {
@@ -95,6 +110,7 @@ export class AuthController {
         @Req() request: Request,
         @Res({ passthrough: true }) response: Response,
     ) {
+        this.assertTrustedOrigin(request);
         const refreshToken = request.cookies.refresh_token;
 
         if (refreshToken) {
@@ -104,8 +120,8 @@ export class AuthController {
         response.clearCookie('refresh_token', {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/auth',
+            sameSite: 'strict',
+            path: '/api/auth',
         });
 
         return {
