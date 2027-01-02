@@ -1,5 +1,5 @@
 import React from "react";
-import { DayOfPlanning } from "../sections/planning-section";
+import type { DayOfPlanning } from "../mock-planning";
 import styled from "styled-components";
 import { BedDoubleIcon } from "lucide-react";
 import { checkIsToday } from "@/lib/date-and-fn";

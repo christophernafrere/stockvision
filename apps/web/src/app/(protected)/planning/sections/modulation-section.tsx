@@ -2,10 +2,8 @@ import { ClockIcon, TrendingUpIcon } from "lucide-react";
 import styled from "styled-components";
 
 export default function ModulationSection({
-    selectedDate,
     selectedPeriodicity,
 }: {
-    selectedDate: Date;
     selectedPeriodicity: "monthly" | "weekly" | "leave";
 }) {
     return (
