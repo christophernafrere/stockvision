@@ -10,13 +10,12 @@ import {
     LockIcon,
     ShieldIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import styled from "styled-components";
 
-export default function page() {
+export default function SignInPage() {
     const [email, setEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const { login } = useAuth();
@@ -47,7 +46,19 @@ export default function page() {
         const data = (await response.json()) as { accessToken: string };
         login(data.accessToken);
         toast.success("Connexion réussie");
-        router.push("/");
+        let redirectPath = "/";
+        try {
+            redirectPath =
+                window.sessionStorage.getItem(
+                    "stockvision_redirect_after_login",
+                ) ?? "/";
+            window.sessionStorage.removeItem(
+                "stockvision_redirect_after_login",
+            );
+        } catch {
+            redirectPath = "/";
+        }
+        router.replace(redirectPath);
     };
     return (
         <Main>

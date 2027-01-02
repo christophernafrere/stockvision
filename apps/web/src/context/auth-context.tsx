@@ -60,10 +60,11 @@ function removeStoredAccessToken(): void {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-    const [accessToken, setAccessToken] = useState<string | null>(null);
+    const [accessToken, setAccessToken] =
+        useState<string | null>(getStoredAccessToken);
     const [isLoading, setIsLoading] = useState(true);
     const pathname = usePathname();
-    const accessTokenRef = useRef<string | null>(null);
+    const accessTokenRef = useRef<string | null>(getStoredAccessToken());
     const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
     const isAuthenticated = accessToken !== null;
 
@@ -137,15 +138,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 await refreshPromiseRef.current;
             }
 
-            const fetchWithToken = (token: string | null) =>
-                fetch(input, {
+            if (!accessTokenRef.current) {
+                accessTokenRef.current = getStoredAccessToken();
+            }
+
+            const fetchWithToken = (token: string | null) => {
+                const headers = new Headers(init?.headers);
+
+                if (token) {
+                    headers.set("Authorization", `Bearer ${token}`);
+                } else {
+                    headers.delete("Authorization");
+                }
+
+                return fetch(input, {
                     ...init,
                     credentials: "include",
-                    headers: {
-                        ...init?.headers,
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    },
+                    headers,
                 });
+            };
 
             const response = await fetchWithToken(accessTokenRef.current);
 

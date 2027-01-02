@@ -7,6 +7,7 @@ import GlobalStyles from "./global-styles";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "@/context/auth-context";
+import AppHeader from "@/components/app-header";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <body>
                     <AuthProvider>
                         <ToastContainer />
+                        <AppHeader />
                         {children}
                         <PwaRegister />
                         <TabBar />
