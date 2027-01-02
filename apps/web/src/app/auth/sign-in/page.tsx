@@ -3,7 +3,13 @@ import { Button } from "@/components/button";
 import Input from "@/components/input";
 import Colors from "@/lib/color";
 import { useAuth } from "@/context/auth-context";
-import { ArrowRight, AtSignIcon, BadgeCheckIcon, LockIcon } from "lucide-react";
+import {
+    ArrowRight,
+    AtSignIcon,
+    BadgeCheckIcon,
+    LockIcon,
+    ShieldIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -45,6 +51,15 @@ export default function page() {
     };
     return (
         <Main>
+            <Header>
+                <Title>
+                    Auchan - <span> Espace Collaborateur</span>
+                </Title>
+                <RestrictionData>
+                    <LockIcon color={"#B70011"} size={16} />
+                    Accès réservé aux collaborateurs Auchan
+                </RestrictionData>
+            </Header>
             <HeadOfPage>
                 <h1>Bon Retour parmis nous</h1>
 
@@ -54,7 +69,7 @@ export default function page() {
                 </p>
             </HeadOfPage>
 
-            <form onSubmit={handleFormSubmit}>
+            <Form onSubmit={handleFormSubmit}>
                 <Label>
                     <InputHead>
                         E-mail professionnel auchan
@@ -83,11 +98,22 @@ export default function page() {
                 <Button $cta>
                     Se connecter <ArrowRight />
                 </Button>
-                <ConnectText>
-                    Pas encore de compte ?{" "}
-                    <Link href="/auth/sign-up">Inscrivez-vous</Link>
-                </ConnectText>
-            </form>
+            </Form>
+            <NewAccountFrame>
+                <p>
+                    Nouveau Collaborateur en magasin ?
+                    <br />
+                    <span>Créer ton compte et rejoins la communauté</span>
+                </p>
+
+                <a href="/auth/sign-up">Créer mon compte</a>
+            </NewAccountFrame>
+
+            <AppsInfo>
+                <ShieldIcon color="#006A61" />
+                Application sécurisé non officiel <br />
+                (Créer par et pour les colaborateurs)
+            </AppsInfo>
         </Main>
     );
 }
@@ -95,7 +121,8 @@ export default function page() {
 const Main = styled.main`
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    align-items: center;
+    gap: 24px;
 
     form {
         display: flex;
@@ -110,40 +137,8 @@ const Main = styled.main`
         }
     }
 `;
-const WarningTag = styled.div`
-    display: flex;
-    background-color: ${Colors.surface.light.primary}66;
-
-    border: 2px solid ${Colors.text.red}33;
-    gap: 8px;
-    padding: 8px;
-    border-radius: 16px;
-`;
-const WarningContainer = styled.div`
-    background-color: white;
-    padding: 4px;
-    width: max-content;
-    height: max-content;
-    border-radius: 8px;
-`;
-const WarningTextInfo = styled.div`
-    h2 {
-        color: ${Colors.text.brown};
-        font-size: 18px;
-    }
-
-    p {
-        font-size: 14px;
-        color: ${Colors.text.red};
-    }
-`;
 
 const HeadOfPage = styled.div``;
-
-const NameContainer = styled.div`
-    display: flex;
-    gap: 8px;
-`;
 
 const Label = styled.label`
     display: flex;
@@ -169,60 +164,82 @@ const InputHead = styled.div`
     font-size: 16px;
 `;
 
-const RequiredStar = styled.p`
-    color: ${Colors.text.red};
-`;
-
-const BirthdaySection = styled.div`
+const Form = styled.form`
     display: flex;
     flex-direction: column;
-    gap: 4px;
+
+    gap: 16px;
+    background-color: white;
+    padding: 16px;
+    border: 1px solid rgba(230, 189, 184, 0.3);
+    border-radius: 16px;
 `;
 
-const BirthdayInputContainer = styled.div`
+const Header = styled.header`
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+`;
+const Title = styled.h1`
+    font-size: 18px;
+    color: #b70011;
+    padding: 8px 16px;
+    background-color: white;
+    border: 2px solid #e6bdb84d;
+    border-radius: 32px;
+    span {
+        color: black;
+    }
+`;
+const RestrictionData = styled.p`
+    display: flex;
+    align-items: center;
+    background-color: #eaedff;
+    padding: 4px 12px;
+    border: 1px solid #dae2fd;
+    border-radius: 24px;
     gap: 8px;
+    font-size: 12px;
+    width: max-content;
+`;
 
-    label {
+const NewAccountFrame = styled.div`
+    display: flex;
+    align-items: center;
+
+    background-color: #eaedff;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 24px;
+    p {
         display: flex;
         flex-direction: column;
-        align-items: center;
         gap: 4px;
-        font-size: 14px;
-        color: ${Colors.text.brown};
-        input {
-            text-align: center;
+        font-weight: 600;
+        flex: 2;
+        span {
+            font-weight: 400;
+            color: #5c403c;
         }
     }
+    a {
+        background-color: white;
+        border: 1px solid #e6bdb8;
+        padding: 8px 14px;
+        border-radius: 16px;
+        color: #b70011;
+        font-weight: 600;
+    }
 `;
 
-const BirthdayShowContainer = styled.div`
+const AppsInfo = styled.p`
     display: flex;
     gap: 8px;
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid ${Colors.border.main.primary};
-    background-color: white;
-`;
-const IconContainer = styled.div``;
-
-const ShowBirthdayText = styled.div`
-    width: 100%;
-    h3 {
-        font-size: 16px;
-    }
-    p {
-        font-size: 14px;
-    }
-`;
-
-const ConnectText = styled.p`
+    align-items: center;
+    color: #5c403c;
+    font-weight: 600;
     text-align: center;
-    font-size: 14px;
-    color: ${Colors.text.brown};
-
-    a {
-        color: ${Colors.text.red};
-        text-decoration: underline;
-    }
+    font-size: 12px;
 `;

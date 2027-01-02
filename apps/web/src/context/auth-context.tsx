@@ -137,24 +137,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 await refreshPromiseRef.current;
             }
 
-            if (!accessTokenRef.current) {
-                accessTokenRef.current = getStoredAccessToken();
-            }
-
-            const fetchWithToken = (token: string | null) => {
-                const headers = new Headers(init?.headers);
-                if (token) {
-                    headers.set("Authorization", `Bearer ${token}`);
-                } else {
-                    headers.delete("Authorization");
-                }
-
-                return fetch(input, {
+            const fetchWithToken = (token: string | null) =>
+                fetch(input, {
                     ...init,
                     credentials: "include",
-                    headers,
+                    headers: {
+                        ...init?.headers,
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
                 });
-            };
 
             const response = await fetchWithToken(accessTokenRef.current);
 
