@@ -1,13 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import styled from "styled-components";
 import { getWeekPlanning } from "@/lib/date-and-fn";
 import DayCardGrid from "../components/day-card-grid";
 import DayCardList from "../components/day-card-list";
 import { useAuth } from "@/context/auth-context";
 
-export type { DayOfPlanning } from "../mock-planning";
-import { mockPlanning, type DayOfPlanning } from "../mock-planning";
+import { mockPlanning } from "../mock-planning";
 
 export default function PlanningSection({
     periodicity,
@@ -16,7 +15,6 @@ export default function PlanningSection({
     periodicity: "weekly" | "monthly" | "leave";
     selectedPeriod: Date;
 }) {
-    const [planning, setPlanning] = useState<DayOfPlanning[]>(mockPlanning);
     const { apiFetch } = useAuth();
     useEffect(() => {
         (async () => {
@@ -47,7 +45,13 @@ export default function PlanningSection({
                     }
                 </h2>
 
-                <p>13 - 20 Decembre</p>
+                <p>
+                    {selectedPeriod.toLocaleDateString("fr-FR", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                    })}
+                </p>
             </div>
 
             {
